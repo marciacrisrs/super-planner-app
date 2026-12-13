@@ -104,7 +104,7 @@ class NextActionCardInstrumentedTest {
         }
 
         composeRule.onNodeWithText("Concluído").assertIsDisplayed()
-        composeRule.onNodeWithText("Nada para mostrar agora.").assertIsDisplayed()
+        composeRule.onNodeWithText("Seu dia está em dia.").assertIsDisplayed()
         composeRule.onNodeWithText("Fazer agora").assertDoesNotExist()
         composeRule.onNodeWithText("Ver outra opção").assertDoesNotExist()
         composeRule.onNodeWithText("Deixar para depois").assertDoesNotExist()
