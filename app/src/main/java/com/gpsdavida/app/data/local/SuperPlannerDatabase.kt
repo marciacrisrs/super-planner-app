@@ -14,7 +14,7 @@ import androidx.room.RoomDatabase
         PlanEntity::class, PlanItemEntity::class,
         LeisureItemEntity::class, ReadingGoalEntity::class, ContextNoteEntity::class,
     ],
-    version = 15,
+    version = 16,
     exportSchema = false,
 )
 abstract class SuperPlannerDatabase : RoomDatabase() {
