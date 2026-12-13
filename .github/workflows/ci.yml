@@ -90,7 +90,17 @@ jobs:
           api-level: 35
           arch: x86_64
           profile: pixel_2
-          script: ./gradlew connectedDebugAndroidTest --stacktrace --no-daemon
+          # Tests start the moment boot finishes, while the lock screen or a
+          # "System UI isn't responding" dialog can still cover the test
+          # window; Compose then reports nodes as not displayed and cannot
+          # inject touches. Let the system settle and clear the screen first.
+          # On failure, logcat goes into the uploaded report.
+          script: |
+            sleep 20
+            adb shell wm dismiss-keyguard
+            adb shell input keyevent 82
+            adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS
+            ./gradlew connectedDebugAndroidTest --stacktrace --no-daemon || { mkdir -p app/build/reports/androidTests/connected; adb logcat -d > app/build/reports/androidTests/connected/logcat.txt; exit 1; }
 
       - name: Upload instrumented test reports
         if: always()
