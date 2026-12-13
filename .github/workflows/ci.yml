@@ -10,6 +10,8 @@ permissions:
 
 jobs:
   test:
+    # The name stays the same because branch protection requires this check.
+    # SonarCloud runs through its automatic analysis ("SonarCloud Code Analysis").
     name: Build, lint, Detekt, test, coverage and Sonar
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -37,11 +39,6 @@ jobs:
       - name: Build, lint, Detekt, test and verify coverage
         run: |
           ./gradlew detekt lintDebug test koverXmlReport koverVerify assembleDebug --stacktrace --no-daemon
-
-      - name: SonarCloud quality gate
-        env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-        run: ./gradlew sonar --stacktrace --no-daemon
 
   instrumented:
     name: Instrumented tests
