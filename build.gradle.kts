@@ -31,7 +31,8 @@ subprojects {
             it.name == "hiltAnnotationProcessorDebugUnitTest" ||
             it.name == "hiltAnnotationProcessorReleaseUnitTest" ||
             it.name.endsWith("AnnotationProcessorClasspath") ||
-            it.name.endsWith("KotlinProcessorClasspath")
+            it.name.endsWith("KotlinProcessorClasspath") ||
+            it.name == "kotlinBouncyCastleConfiguration"
     }.configureEach {
         resolutionStrategy.deactivateDependencyLocking()
     }
