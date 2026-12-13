@@ -70,9 +70,11 @@ jobs:
       - name: Grant execute permission
         run: chmod +x gradlew
 
+      # connectedDebugAndroidTest compiles the androidTest sources, whose
+      # configurations the normal build never resolves, so lock them here too.
       - name: Generate dependency lock state
         run: |
-          ./gradlew resolveAndLockAll --write-locks --stacktrace --no-daemon
+          ./gradlew resolveAndLockAll :app:assembleDebugAndroidTest --write-locks --stacktrace --no-daemon
 
       # Without KVM the emulator falls back to "-accel off" and never boots
       # within the timeout on GitHub's Linux runners.
