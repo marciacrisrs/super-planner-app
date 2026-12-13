@@ -26,6 +26,10 @@ fun HabitEntity.toDomain(): Habit =
         },
         priority = Priority.valueOf(priority),
         goalId = goalId?.let(::GoalId),
+        areaId = areaId,
+        unit = unit,
+        dailyTarget = dailyTarget?.toBigDecimalOrNull()?.takeIf { it.signum() > 0 },
+        active = active,
     )
 
 fun Habit.toEntity(): HabitEntity =
@@ -38,6 +42,10 @@ fun Habit.toEntity(): HabitEntity =
         windowEndMinute = window?.end?.toSecondOfDay()?.div(60),
         priority = priority.name,
         goalId = goalId?.value,
+        areaId = areaId,
+        unit = unit,
+        dailyTarget = dailyTarget?.toPlainString(),
+        active = active,
     )
 
 internal fun String.toDaySet(): Set<DayOfWeek> =

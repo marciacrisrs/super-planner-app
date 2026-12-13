@@ -1,5 +1,6 @@
 package com.superplanner.app.domain.model
 
+import java.math.BigDecimal
 import java.time.DayOfWeek
 import java.time.Duration
 import java.time.Instant
@@ -71,7 +72,18 @@ data class Habit(
     val priority: Priority = Priority.IMPORTANT,
     val energy: Energy? = null,
     val goalId: GoalId? = null,
+    /** Life area this habit serves, if any. */
+    val areaId: String? = null,
+    /** Unit of a measured habit (g, min, pages, ml); null for a yes/no habit. */
+    val unit: String? = null,
+    /** Amount that completes a day for a measured habit; null means any record completes it. */
+    val dailyTarget: BigDecimal? = null,
+    val active: Boolean = true,
 ) {
+    init {
+        require(dailyTarget == null || dailyTarget.signum() > 0) { "Habit daily target must be positive" }
+    }
+
     val flexibility: Flexibility get() = Flexibility.FLEXIBLE
     fun occursOn(date: LocalDate): Boolean = daysOfWeek.isEmpty() || date.dayOfWeek in daysOfWeek
 }
