@@ -31,7 +31,7 @@ class ActivityExecutionDaoTest {
     }
 
     @Test
-    fun `execution survives dao round trip`() = runTest {
+    fun executionSurvivesDaoRoundTrip() = runTest {
         val entity = ActivityExecutionEntity(
             activityInstanceId = "activity-1",
             status = ActivityStatus.DONE.name,

@@ -44,7 +44,7 @@ class ActivityExecutionFlowIntegrationTest {
     }
 
     @Test
-    fun `start complete skip and defer survive repository recreation`() = runTest {
+    fun startCompleteSkipAndDeferSurviveRepositoryRecreation() = runTest {
         val activity = sampleActivity("activity-complete")
         val actualStart = Instant.parse("2026-01-01T09:15:00Z")
         val actualEnd = Instant.parse("2026-01-01T10:20:00Z")
@@ -69,7 +69,7 @@ class ActivityExecutionFlowIntegrationTest {
     }
 
     @Test
-    fun `observeAll returns persisted executions for overlay`() = runTest {
+    fun observeAllReturnsPersistedExecutionsForOverlay() = runTest {
         val repository = freshRepository()
         val record = RecordActivityExecution(repository)
         val activity = sampleActivity("activity-overlay")
@@ -89,7 +89,7 @@ class ActivityExecutionFlowIntegrationTest {
     }
 
     @Test
-    fun `in-progress execution overlays onto a freshly scheduled activity`() = runTest {
+    fun inProgressExecutionOverlaysOntoAFreshlyScheduledActivity() = runTest {
         val repository = freshRepository()
         val record = RecordActivityExecution(repository)
         val activity = sampleActivity("activity-running")
