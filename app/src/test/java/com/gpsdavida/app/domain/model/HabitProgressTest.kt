@@ -9,6 +9,7 @@ import java.time.Duration
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -127,5 +128,21 @@ class HabitProgressTest {
     @Test(expected = IllegalArgumentException::class)
     fun negativeEntriesAreRejected() {
         entry(monday, "-1")
+    }
+
+    @Test
+    fun typedAmountsAcceptCommaOrPoint() {
+        assertEquals(BigDecimal("1.5"), HabitValues.parse("1,5"))
+        assertEquals(BigDecimal("1.5"), HabitValues.parse(" 1.5 "))
+        assertEquals(BigDecimal("200"), HabitValues.parse("200"))
+    }
+
+    @Test
+    fun typedAmountsThatAreNotPositiveNumbersAreRejected() {
+        assertNull(HabitValues.parse(""))
+        assertNull(HabitValues.parse("abc"))
+        assertNull(HabitValues.parse("0"))
+        assertNull(HabitValues.parse("-1"))
+        assertNull(HabitValues.parse("1.000,5"))
     }
 }

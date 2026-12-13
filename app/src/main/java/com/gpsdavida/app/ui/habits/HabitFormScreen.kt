@@ -7,7 +7,9 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
@@ -91,6 +93,7 @@ fun HabitFormScreen(
         Column(
             modifier = Modifier
                 .padding(padding)
+                .verticalScroll(rememberScrollState())
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -139,6 +142,36 @@ fun HabitFormScreen(
                         label = { Text(stringResource(priority.labelRes())) },
                     )
                 }
+            }
+            OutlinedTextField(
+                value = state.unit,
+                onValueChange = viewModel::onUnitChange,
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text(stringResource(R.string.habit_unit)) },
+                supportingText = { Text(stringResource(R.string.habit_unit_hint)) },
+                singleLine = true,
+            )
+            OutlinedTextField(
+                value = state.dailyTarget,
+                onValueChange = viewModel::onDailyTargetChange,
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text(stringResource(R.string.habit_daily_target)) },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                isError = state.error == HabitFormError.INVALID_TARGET,
+                supportingText = {
+                    if (state.error == HabitFormError.INVALID_TARGET) {
+                        Text(stringResource(R.string.habit_target_invalid))
+                    }
+                },
+                singleLine = true,
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(stringResource(R.string.habit_active))
+                Switch(checked = state.active, onCheckedChange = viewModel::setActive)
             }
             Row(
                 modifier = Modifier.fillMaxWidth(),

@@ -95,4 +95,11 @@ object HabitValues {
         val number = value.stripTrailingZeros().toPlainString().replace('.', ',')
         return if (unit.isNullOrBlank()) number else "$number ${unit.trim()}"
     }
+
+    /** Reads a typed amount such as "1,5" or "1.5". Returns null unless it is a single positive number. */
+    fun parse(text: String): BigDecimal? {
+        val cleaned = text.trim()
+        if (cleaned.count { it == ',' || it == '.' } > 1) return null
+        return cleaned.replace(',', '.').toBigDecimalOrNull()?.takeIf { it.signum() > 0 }
+    }
 }

@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.superplanner.app.domain.model.Habit
 import com.superplanner.app.domain.model.HabitId
+import com.superplanner.app.domain.model.HabitValues
 import com.superplanner.app.domain.model.LocalTimeWindow
 import com.superplanner.app.domain.model.Priority
 import com.superplanner.app.domain.usecase.DeleteHabit
@@ -32,11 +33,14 @@ data class HabitFormUiState(
     val hasWindow: Boolean = false,
     val windowStart: LocalTime = LocalTime.of(7, 0),
     val windowEnd: LocalTime = LocalTime.of(9, 0),
+    val unit: String = "",
+    val dailyTarget: String = "",
+    val active: Boolean = true,
     val error: HabitFormError? = null,
     val finished: Boolean = false,
 )
 
-enum class HabitFormError { BLANK_TITLE, INVALID_DURATION, INVALID_WINDOW }
+enum class HabitFormError { BLANK_TITLE, INVALID_DURATION, INVALID_WINDOW, INVALID_TARGET }
 
 @HiltViewModel
 class HabitFormViewModel @Inject constructor(
@@ -51,6 +55,9 @@ class HabitFormViewModel @Inject constructor(
         if (habitIdArg == SuperPlannerRoutes.NEW_HABIT_ID) HabitId(UUID.randomUUID().toString())
         else HabitId(habitIdArg)
 
+    /** The stored habit, so fields this form does not show (goal, area) survive an edit. */
+    private var existing: Habit? = null
+
     private val _state = MutableStateFlow(HabitFormUiState())
     val state: StateFlow<HabitFormUiState> = _state.asStateFlow()
 
@@ -58,6 +65,7 @@ class HabitFormViewModel @Inject constructor(
         if (habitIdArg != SuperPlannerRoutes.NEW_HABIT_ID) {
             viewModelScope.launch {
                 val existing = getHabit(habitId) ?: return@launch
+                this@HabitFormViewModel.existing = existing
                 _state.value = HabitFormUiState(
                     isNew = false,
                     title = existing.title,
@@ -67,6 +75,9 @@ class HabitFormViewModel @Inject constructor(
                     hasWindow = existing.window != null,
                     windowStart = existing.window?.start ?: LocalTime.of(7, 0),
                     windowEnd = existing.window?.end ?: LocalTime.of(9, 0),
+                    unit = existing.unit.orEmpty(),
+                    dailyTarget = existing.dailyTarget?.let { HabitValues.format(it, null) }.orEmpty(),
+                    active = existing.active,
                 )
             }
         }
@@ -104,6 +115,18 @@ class HabitFormViewModel @Inject constructor(
         _state.update { it.copy(windowEnd = time, error = null) }
     }
 
+    fun onUnitChange(value: String) {
+        _state.update { it.copy(unit = value.take(MAX_UNIT_LENGTH), error = null) }
+    }
+
+    fun onDailyTargetChange(value: String) {
+        _state.update { it.copy(dailyTarget = value.filter { ch -> ch.isDigit() || ch == ',' || ch == '.' }, error = null) }
+    }
+
+    fun setActive(active: Boolean) {
+        _state.update { it.copy(active = active) }
+    }
+
     fun save() {
         val current = _state.value
         if (current.title.isBlank()) {
@@ -124,6 +147,11 @@ class HabitFormViewModel @Inject constructor(
             _state.update { it.copy(error = HabitFormError.INVALID_WINDOW) }
             return
         }
+        val target = if (current.dailyTarget.isBlank()) null else HabitValues.parse(current.dailyTarget)
+        if (current.dailyTarget.isNotBlank() && target == null) {
+            _state.update { it.copy(error = HabitFormError.INVALID_TARGET) }
+            return
+        }
         viewModelScope.launch {
             saveHabit(
                 Habit(
@@ -133,6 +161,11 @@ class HabitFormViewModel @Inject constructor(
                     daysOfWeek = current.days,
                     window = window,
                     priority = current.priority,
+                    goalId = existing?.goalId,
+                    areaId = existing?.areaId,
+                    unit = current.unit.trim().ifBlank { null },
+                    dailyTarget = target,
+                    active = current.active,
                 ),
             )
             _state.update { it.copy(finished = true) }
@@ -144,5 +177,9 @@ class HabitFormViewModel @Inject constructor(
             deleteHabit(habitId)
             _state.update { it.copy(finished = true) }
         }
+    }
+
+    private companion object {
+        const val MAX_UNIT_LENGTH = 12
     }
 }
