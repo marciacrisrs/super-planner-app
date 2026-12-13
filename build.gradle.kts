@@ -30,7 +30,8 @@ subprojects {
             it.name == "hiltAnnotationProcessorDebugAndroidTest" ||
             it.name == "hiltAnnotationProcessorDebugUnitTest" ||
             it.name == "hiltAnnotationProcessorReleaseUnitTest" ||
-            it.name.endsWith("AnnotationProcessorClasspath")
+            it.name.endsWith("AnnotationProcessorClasspath") ||
+            it.name.endsWith("KotlinProcessorClasspath")
     }.configureEach {
         resolutionStrategy.deactivateDependencyLocking()
     }
