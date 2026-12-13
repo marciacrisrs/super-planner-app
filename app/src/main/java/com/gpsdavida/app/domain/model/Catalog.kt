@@ -106,7 +106,23 @@ data class Availability(
 data class Goal(
     val id: GoalId,
     val title: String,
-)
+    val description: String = "",
+    val areaId: String? = null,
+    val horizon: GoalHorizon? = null,
+    val dueDate: LocalDate? = null,
+    val priority: Priority = Priority.IMPORTANT,
+    val progress: Int = 0,
+) {
+    init {
+        require(progress in 0..MAX_PROGRESS) { "Goal progress must be between 0 and $MAX_PROGRESS" }
+    }
+
+    val isDone: Boolean get() = progress == MAX_PROGRESS
+
+    companion object {
+        const val MAX_PROGRESS = 100
+    }
+}
 
 data class Dependency(
     val id: DependencyId,
