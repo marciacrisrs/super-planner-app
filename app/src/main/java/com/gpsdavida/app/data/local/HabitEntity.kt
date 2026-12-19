@@ -1,5 +1,6 @@
 package com.superplanner.app.data.local
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
@@ -13,4 +14,9 @@ data class HabitEntity(
     val windowEndMinute: Int?,
     val priority: String,
     val goalId: String?,
+    val areaId: String? = null,
+    val unit: String? = null,
+    /** Exact decimal as text, so 0.1 stays 0.1. */
+    val dailyTarget: String? = null,
+    @ColumnInfo(defaultValue = "1") val active: Boolean = true,
 )

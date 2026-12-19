@@ -13,8 +13,9 @@ import androidx.room.RoomDatabase
         BudgetEntity::class, FinancialGoalEntity::class, LifeAreaEntity::class,
         PlanEntity::class, PlanItemEntity::class,
         LeisureItemEntity::class, ReadingGoalEntity::class, ContextNoteEntity::class,
+        HabitEntryEntity::class,
     ],
-    version = 16,
+    version = 17,
     exportSchema = false,
 )
 abstract class SuperPlannerDatabase : RoomDatabase() {
@@ -23,6 +24,7 @@ abstract class SuperPlannerDatabase : RoomDatabase() {
     abstract fun taskDao(): TaskDao
     abstract fun habitDao(): HabitDao
     abstract fun habitCompletionDao(): HabitCompletionDao
+    abstract fun habitEntryDao(): HabitEntryDao
     abstract fun routineDao(): RoutineDao
     abstract fun availabilityDao(): AvailabilityDao
     abstract fun activityExecutionDao(): ActivityExecutionDao

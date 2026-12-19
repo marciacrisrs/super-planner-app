@@ -10,6 +10,9 @@ interface HabitCompletionDao {
     @Query("SELECT * FROM habit_completions WHERE epochDay = :epochDay")
     fun observeByDay(epochDay: Long): Flow<List<HabitCompletionEntity>>
 
+    @Query("SELECT * FROM habit_completions WHERE epochDay >= :fromEpochDay")
+    fun observeSince(fromEpochDay: Long): Flow<List<HabitCompletionEntity>>
+
     @Upsert
     suspend fun upsert(entity: HabitCompletionEntity)
 
