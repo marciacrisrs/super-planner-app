@@ -18,6 +18,25 @@ private val MIGRATION_14_15 = object : Migration(14, 15) {
     }
 }
 
+internal val MIGRATION_15_16 = object : Migration(15, 16) {
+    override fun migrate(database: SupportSQLiteDatabase) {
+        MIGRATION_15_16_SQL.forEach(database::execSQL)
+    }
+}
+
+/** Adds the life area intent/order/archive and the goal details introduced for #389. */
+internal val MIGRATION_15_16_SQL = listOf(
+    "ALTER TABLE life_areas ADD COLUMN intent TEXT NOT NULL DEFAULT 'MAINTAIN'",
+    "ALTER TABLE life_areas ADD COLUMN sortOrder INTEGER NOT NULL DEFAULT 0",
+    "ALTER TABLE life_areas ADD COLUMN archived INTEGER NOT NULL DEFAULT 0",
+    "ALTER TABLE goals ADD COLUMN description TEXT NOT NULL DEFAULT ''",
+    "ALTER TABLE goals ADD COLUMN areaId TEXT",
+    "ALTER TABLE goals ADD COLUMN horizon TEXT",
+    "ALTER TABLE goals ADD COLUMN dueEpochDay INTEGER",
+    "ALTER TABLE goals ADD COLUMN priority TEXT NOT NULL DEFAULT 'IMPORTANT'",
+    "ALTER TABLE goals ADD COLUMN progress INTEGER NOT NULL DEFAULT 0",
+)
+
 @Module
 @InstallIn(SingletonComponent::class)
 object DatabaseModule {
@@ -25,7 +44,7 @@ object DatabaseModule {
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): SuperPlannerDatabase =
         Room.databaseBuilder(context, SuperPlannerDatabase::class.java, "gps-da-vida.db")
-            .addMigrations(MIGRATION_14_15)
+            .addMigrations(MIGRATION_14_15, MIGRATION_15_16)
             .fallbackToDestructiveMigration(true)
             .build()
 
