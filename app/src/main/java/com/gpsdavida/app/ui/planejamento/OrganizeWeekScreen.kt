@@ -31,7 +31,7 @@ import com.superplanner.app.ui.theme.SuperPlannerColors
 @Composable
 fun OrganizeWeekScreen(onBack: () -> Unit, viewModel: OrganizeWeekViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    LaunchedEffect(Unit) { if (state is OrganizeWeekState.Idle) viewModel.organize() }
+    LaunchedEffect(Unit) { if (state is OrganizeWeekState.Idle) viewModel.start() }
 
     Column(modifier = Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -43,6 +43,17 @@ fun OrganizeWeekScreen(onBack: () -> Unit, viewModel: OrganizeWeekViewModel = hi
         }
 
         when (val current = state) {
+            OrganizeWeekState.NeedsConsent -> {
+                Text("Antes de organizar", style = MaterialTheme.typography.titleMedium)
+                Text(
+                    "Para propor a organização, o app envia ao serviço de IA do Google (Gemini) os títulos, " +
+                        "dias, horários, duração e prioridade das atividades desta semana. Nada é enviado " +
+                        "sem o seu aceite, e a proposta só muda o seu plano se você tocar em Aplicar.",
+                    color = SuperPlannerColors.InkSoft,
+                )
+                Button(onClick = viewModel::acceptConsent, modifier = Modifier.fillMaxWidth()) { Text("Concordo, organizar") }
+                OutlinedButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) { Text("Agora não") }
+            }
             OrganizeWeekState.Idle, OrganizeWeekState.Loading -> {
                 CircularProgressIndicator()
                 Text("Analisando agenda, prioridades e restrições…", color = SuperPlannerColors.InkSoft)

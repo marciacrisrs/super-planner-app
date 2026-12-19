@@ -2,6 +2,7 @@ package com.superplanner.app.ui.planejamento
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.superplanner.app.data.AiConsentStore
 import com.superplanner.app.domain.ai.OrganizeWeekGatewayClient
 import com.superplanner.app.domain.ai.OrganizeWeekPlanItem
 import com.superplanner.app.domain.ai.OrganizeWeekRequest
@@ -22,6 +23,7 @@ import javax.inject.Inject
 
 sealed interface OrganizeWeekState {
     data object Idle : OrganizeWeekState
+    data object NeedsConsent : OrganizeWeekState
     data object Loading : OrganizeWeekState
     data class Ready(val response: OrganizeWeekResponse, val week: WeeklyPlanning) : OrganizeWeekState
     data class Applied(val response: OrganizeWeekResponse, val week: WeeklyPlanning) : OrganizeWeekState
@@ -34,11 +36,26 @@ class OrganizeWeekViewModel @Inject constructor(
     private val gateway: OrganizeWeekGatewayClient,
     private val applyWeekOrganization: ApplyWeekOrganization,
     private val clock: Clock,
+    private val aiConsent: AiConsentStore,
 ) : ViewModel() {
     private val _state = MutableStateFlow<OrganizeWeekState>(OrganizeWeekState.Idle)
     val state: StateFlow<OrganizeWeekState> = _state.asStateFlow()
 
+    /** Entry point of the screen: asks for consent before anything is sent to the AI. */
+    fun start() {
+        if (aiConsent.hasOrganizeWeekConsent()) organize() else _state.value = OrganizeWeekState.NeedsConsent
+    }
+
+    fun acceptConsent() {
+        aiConsent.grantOrganizeWeekConsent()
+        organize()
+    }
+
     fun organize(weekStart: LocalDate = LocalDate.now(clock).with(java.time.DayOfWeek.MONDAY)) {
+        if (!aiConsent.hasOrganizeWeekConsent()) {
+            _state.value = OrganizeWeekState.NeedsConsent
+            return
+        }
         viewModelScope.launch {
             _state.value = OrganizeWeekState.Loading
             runCatching {
