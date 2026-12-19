@@ -37,7 +37,7 @@ class HomeScreenTest {
 
         composeRule.onNodeWithText("O que faço agora?").assertIsDisplayed()
         composeRule.onNodeWithText("Estudar francês").assertIsDisplayed()
-        composeRule.onNodeWithText("Começar").performClick()
+        composeRule.onNodeWithText("Fazer agora").performClick()
 
         assertTrue(started)
     }
@@ -55,7 +55,7 @@ class HomeScreenTest {
             }
         }
 
-        composeRule.onNodeWithText("Você está em dia.").assertIsDisplayed()
-        composeRule.onNodeWithText("Quando houver uma próxima ação, ela aparecerá aqui.").assertIsDisplayed()
+        composeRule.onNodeWithText("Nada precisa de uma decisão agora.").assertIsDisplayed()
+        composeRule.onNodeWithText("Você tem coisas pendentes, mas nenhuma opção cabe bem neste momento. Se quiser, veja seu dia ou escolha outra atividade.").assertIsDisplayed()
     }
 }

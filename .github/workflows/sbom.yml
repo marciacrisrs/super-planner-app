@@ -38,7 +38,9 @@ jobs:
         run: chmod +x gradlew
 
       - name: Generate dependency lock state
-        run: ./gradlew resolveAndLockAll --write-locks --stacktrace --no-daemon
+        # cyclonedxBom resolves configurations the normal build never touches
+        # (e.g. kotlinCompilerPluginClasspath), so lock them in the same pass.
+        run: ./gradlew resolveAndLockAll cyclonedxBom --write-locks --stacktrace --no-daemon
 
       - name: Generate CycloneDX SBOM
         run: ./gradlew cyclonedxBom --stacktrace --no-daemon
