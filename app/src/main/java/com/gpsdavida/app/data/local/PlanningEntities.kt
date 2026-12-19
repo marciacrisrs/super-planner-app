@@ -1,5 +1,6 @@
 package com.superplanner.app.data.local
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
@@ -7,6 +8,12 @@ import androidx.room.PrimaryKey
 data class GoalEntity(
     @PrimaryKey val id: String,
     val title: String,
+    @ColumnInfo(defaultValue = "") val description: String,
+    val areaId: String?,
+    val horizon: String?,
+    val dueEpochDay: Long?,
+    @ColumnInfo(defaultValue = "IMPORTANT") val priority: String,
+    @ColumnInfo(defaultValue = "0") val progress: Int,
 )
 
 @Entity(tableName = "projects")

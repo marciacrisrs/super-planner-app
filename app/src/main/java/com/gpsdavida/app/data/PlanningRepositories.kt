@@ -1,13 +1,14 @@
 package com.superplanner.app.data
 
 import com.superplanner.app.data.local.GoalDao
-import com.superplanner.app.data.local.GoalEntity
 import com.superplanner.app.data.local.InboxItemDao
 import com.superplanner.app.data.local.InboxItemEntity
 import com.superplanner.app.data.local.MilestoneDao
 import com.superplanner.app.data.local.MilestoneEntity
 import com.superplanner.app.data.local.ProjectDao
 import com.superplanner.app.data.local.ProjectEntity
+import com.superplanner.app.data.mapper.toDomain as goalToDomain
+import com.superplanner.app.data.mapper.toEntity as goalToEntity
 import com.superplanner.app.domain.model.Goal
 import com.superplanner.app.domain.model.GoalId
 import com.superplanner.app.domain.model.InboxItem
@@ -30,12 +31,12 @@ import kotlinx.coroutines.flow.map
 
 class RoomGoalRepository @Inject constructor(private val dao: GoalDao) : GoalRepository {
     override fun observeAll(): Flow<List<Goal>> =
-        dao.observeAll().map { rows -> rows.map { row -> Goal(GoalId(row.id), row.title) } }
+        dao.observeAll().map { rows -> rows.map { it.goalToDomain() } }
 
     override suspend fun getById(id: GoalId): Goal? =
-        dao.getById(id.value)?.let { Goal(GoalId(it.id), it.title) }
+        dao.getById(id.value)?.goalToDomain()
 
-    override suspend fun save(goal: Goal) = dao.upsert(GoalEntity(goal.id.value, goal.title))
+    override suspend fun save(goal: Goal) = dao.upsert(goal.goalToEntity())
 
     override suspend fun delete(id: GoalId) = dao.delete(id.value)
 }
